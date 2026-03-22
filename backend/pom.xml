@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <!--
+    PARENT: Spring Boot's parent POM.
+    This gives us sensible defaults for all Spring Boot projects —
+    dependency versions, plugin configs, etc.
+    We inherit from it so we don't have to manage versions manually.
+  -->
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.2.3</version>
+    <relativePath/>
+  </parent>
+
+  <!--
+    PROJECT IDENTITY
+    groupId    = your organisation/domain (reverse domain convention)
+    artifactId = your project name
+    version    = current version (SNAPSHOT = still in development)
+  -->
+  <groupId>com.vita</groupId>
+  <artifactId>vita-backend</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <name>vita-backend</name>
+  <description>VITA Personal Health Agent - Spring Boot Backend</description>
+
+  <properties>
+    <!-- Tell Maven and Spring Boot we're using Java 21 -->
+    <java.version>21</java.version>
+  </properties>
+
+  <dependencies>
+
+    <!--
+      SPRING WEB
+      Gives us: REST controllers, embedded Tomcat server,
+      JSON serialization (via Jackson), HTTP client support.
+      This is what makes @RestController and @GetMapping work.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+
+    <!--
+      SPRING DATA JPA
+      JPA = Java Persistence API — standard way to talk to databases in Java.
+      Spring Data adds magic: write an interface, Spring generates
+      the SQL queries automatically.
+      We'll use this when we connect to Supabase (PostgreSQL).
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+
+    <!--
+      POSTGRESQL DRIVER
+      The JDBC driver that lets Java talk to PostgreSQL databases.
+      Supabase runs PostgreSQL under the hood.
+    -->
+    <dependency>
+      <groupId>org.postgresql</groupId>
+      <artifactId>postgresql</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!--
+      LOMBOK
+      Eliminates boilerplate. Instead of writing 50 lines of
+      getters/setters/constructors/toString, you write one annotation:
+        @Data      = getters + setters + toString + equals + hashCode
+        @Builder   = builder pattern
+        @Slf4j     = adds a logger automatically
+      Your IDE needs the Lombok plugin installed too.
+    -->
+    <dependency>
+      <groupId>org.projectlombok</groupId>
+      <artifactId>lombok</artifactId>
+      <optional>true</optional>
+    </dependency>
+
+    <!--
+      DOTENV
+      Reads your .env file and loads variables into the environment.
+      This is how ANTHROPIC_API_KEY in .env becomes available
+      as ${ANTHROPIC_API_KEY} in application.properties.
+    -->
+    <dependency>
+      <groupId>me.paulschwarz</groupId>
+      <artifactId>spring-dotenv</artifactId>
+      <version>4.0.0</version>
+    </dependency>
+
+    <!--
+      SPRING BOOT TEST
+      Testing framework — JUnit 5, Mockito, Spring test utilities.
+      scope=test means it's only used when running tests,
+      not included in the final deployed app.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!--
+        SPRING BOOT MAVEN PLUGIN
+        Adds the "mvn spring-boot:run" command.
+        Also packages your app into a fat JAR — a single .jar file
+        that includes your code AND all dependencies, so you can
+        deploy it anywhere with just "java -jar vita-backend.jar"
+      -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <!-- Tell the plugin to exclude Lombok from the final jar -->
+          <excludes>
+            <exclude>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+            </exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+</project>
