@@ -27,13 +27,9 @@ const db = {
     return raw ? JSON.parse(raw) : {
       // Default profile — user can update via settings
       name: 'User',
-      ldl: 173,
-      hdl: 45,
-      triglycerides: 148,
-      totalCholesterol: 245,
-      proteinGoalMin: 130,
-      proteinGoalMax: 150,
-      notes: 'Reduce saturated fat. Max 1 egg yolk per 2-3 days.'
+      proteinGoalMin: null,
+      proteinGoalMax: null,
+      notes: ''
     };
   },
 

@@ -108,12 +108,7 @@ If system prompt exceeds cap, layer 3 (past days) is dropped first.
 
 ## Health Profile (Context)
 
-Pre-loaded in `ContextService.java`:
-- LDL: 173 mg/dL (target < 100) — HIGH PRIORITY
-- HDL: 45 mg/dL
-- Protein goal: 130–150g/day
-- Max 1 egg yolk per 2–3 days
-- Preferred proteins: chicken, fish, whey isolate, Greek yogurt
+Pre-loaded in `ContextService.java`. Contains the user's personal health metrics and dietary goals. Edit directly in `ContextService.java` — Phase 2 will load this from the database.
 
 ---
 

@@ -154,15 +154,5 @@ Every chat request includes a system prompt with:
 - [x] Phase 1 — Core chat + local storage
 - [ ] Phase 2 — Supabase integration (cloud sync)
 - [ ] Phase 3 — Weekly insights and trends
-- [ ] Phase 4 — Cholesterol-aware meal scoring
+- [ ] Phase 4 — Meal scoring
 
----
-
-## Health Profile
-
-This app is pre-configured with the following health context (editable in `ContextService.java`):
-
-- LDL: 173 mg/dL (target < 100)
-- HDL: 45 mg/dL
-- Daily protein goal: 130–150g
-- Dietary focus: reduce saturated fat, limit egg yolks

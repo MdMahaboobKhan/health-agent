@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
  * The system prompt is structured in layers — each with a token budget:
  *
  *   Layer 1: Identity      (~100 tokens) — who Claude is, how to behave
- *   Layer 2: Health Profile (~150 tokens) — LDL, goals, constraints
+ *   Layer 2: Health Profile (~150 tokens) — user goals and constraints
  *   Layer 3: Past 7 days   (~200 tokens) — compact daily summaries
  *   Layer 4: Today's logs  (~300 tokens) — full detail of today
  *   ─────────────────────────────────────
@@ -94,14 +94,7 @@ public class ContextService {
         // Phase 1: Hardcoded. Phase 2: fetched from database.
         return """
                 # HEALTH PROFILE
-                - LDL Cholesterol: 173 mg/dL (target: <100 mg/dL) — HIGH PRIORITY
-                - HDL Cholesterol: 45 mg/dL
-                - Triglycerides: 148 mg/dL (borderline)
-                - Total Cholesterol: 245 mg/dL
-                - Daily protein goal: 130–150g
-                - Max egg yolks: 1 per 2–3 days
-                - Dietary focus: reduce saturated fat, fried foods, moderate red meat
-                - Preferred proteins: chicken, fish, whey isolate, Greek yogurt
+                [No profile set — user can configure their health goals in settings]
                 """;
     }
 
@@ -124,8 +117,7 @@ public class ContextService {
     private String buildBehaviorRules() {
         return """
                 # BEHAVIOR RULES
-                - When the user logs a meal, always estimate: calories, protein, carbs, fat, cholesterol
-                - Flag any meal high in saturated fat or dietary cholesterol given LDL goals
+                - When the user logs a meal, always estimate: calories, protein, carbs, fat
                 - When asked "summarize my day", compile all today's logs into a clean summary
                 - Keep responses concise — this is a mobile app
                 - If you detect a loggable item (meal/workout/supplement/metric), acknowledge it clearly
