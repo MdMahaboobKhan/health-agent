@@ -32,8 +32,9 @@
   <description>VITA Personal Health Agent - Spring Boot Backend</description>
 
   <properties>
-    <!-- Tell Maven and Spring Boot we're using Java 21 -->
-    <java.version>21</java.version>
+    <!-- Tell Maven and Spring Boot we're using Java 25 -->
+    <java.version>25</java.version>
+    <lombok.version>1.18.36</lombok.version>
   </properties>
 
   <dependencies>
