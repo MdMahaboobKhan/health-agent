@@ -32,7 +32,7 @@ public abstract class LlmService {
      */
     public ChatResponse chat(ChatRequest request) {
         try {
-            String systemPrompt = contextService.buildSystemPrompt();
+            String systemPrompt = contextService.buildSystemPrompt(request.getHealthProfile());
             return callApi(systemPrompt, request);
         } catch (Exception e) {
             log.error("LLM API call failed: {}", e.getMessage());

@@ -1,5 +1,6 @@
 package com.vita.service;
 
+import com.vita.model.HealthProfile;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,19 +47,18 @@ public class ContextService {
      * The frontend is responsible for sending conversation history
      * as part of ChatRequest — we don't store it server-side in Phase 1.
      */
-    public String buildSystemPrompt() {
+    public String buildSystemPrompt(HealthProfile profile) {
 
-        // TODO Phase 2: fetch real profile and logs from database
-        String profile   = buildProfileSection();
-        String pastDays  = buildPastDaysSummary();
-        String todayLogs = buildTodaySection();
+        String profileSection = buildProfileSection(profile);
+        String pastDays       = buildPastDaysSummary();
+        String todayLogs      = buildTodaySection();
 
         String prompt = String.join("\n\n",
                 buildIdentitySection(),
-                profile,
+                profileSection,
                 pastDays,
                 todayLogs,
-                buildBehaviorRules()
+                buildBehaviorRules(profile)
         );
 
         // Rough token estimate: 1 token ≈ 4 characters
@@ -68,12 +68,11 @@ public class ContextService {
         if (estimatedTokens > maxTokens) {
             log.warn("System prompt exceeds token cap ({} > {}), truncating past days",
                     estimatedTokens, maxTokens);
-            // If over budget, drop the past days summary (least critical layer)
             prompt = String.join("\n\n",
                     buildIdentitySection(),
-                    profile,
+                    profileSection,
                     buildTodaySection(),
-                    buildBehaviorRules()
+                    buildBehaviorRules(profile)
             );
         }
 
@@ -90,12 +89,30 @@ public class ContextService {
                 """;
     }
 
-    private String buildProfileSection() {
-        // Phase 1: Hardcoded. Phase 2: fetched from database.
-        return """
-                # HEALTH PROFILE
-                [No profile set — user can configure their health goals in settings]
-                """;
+    private String buildProfileSection(HealthProfile p) {
+        if (p == null) {
+            return """
+                    # HEALTH PROFILE
+                    [No profile set — user can configure their health goals in settings]
+                    """;
+        }
+
+        StringBuilder sb = new StringBuilder("# HEALTH PROFILE\n");
+        if (p.getName()       != null && !p.getName().isBlank())       sb.append("Name: ").append(p.getName()).append("\n");
+        if (p.getAge()        != null)                                  sb.append("Age: ").append(p.getAge()).append("\n");
+        if (p.getSex()        != null && !p.getSex().isBlank())        sb.append("Sex: ").append(p.getSex()).append("\n");
+        if (p.getHeight()     != null && !p.getHeight().isBlank())     sb.append("Height: ").append(p.getHeight()).append("\n");
+        if (p.getWeightLbs()  != null)                                  sb.append("Weight: ").append(p.getWeightLbs()).append(" lbs\n");
+        if (p.getGoalWeightLbs() != null)                               sb.append("Goal weight: ").append(p.getGoalWeightLbs()).append(" lbs\n");
+        if (p.getHealthGoals()   != null && !p.getHealthGoals().isBlank()) sb.append("Goals: ").append(p.getHealthGoals()).append("\n");
+        if (p.getConditions()    != null && !p.getConditions().isBlank())  sb.append("Conditions/allergies: ").append(p.getConditions()).append("\n");
+        if (p.getCalorieTarget() != null)                               sb.append("Daily calorie target: ").append(p.getCalorieTarget()).append(" kcal\n");
+        if (p.getProteinTargetMin() != null && p.getProteinTargetMax() != null)
+            sb.append("Daily protein target: ").append(p.getProteinTargetMin()).append("–").append(p.getProteinTargetMax()).append("g\n");
+        else if (p.getProteinTargetMin() != null)
+            sb.append("Daily protein target: ").append(p.getProteinTargetMin()).append("g+\n");
+
+        return sb.toString();
     }
 
     private String buildPastDaysSummary() {
@@ -114,14 +131,27 @@ public class ContextService {
                 """;
     }
 
-    private String buildBehaviorRules() {
-        return """
+    private String buildBehaviorRules(HealthProfile p) {
+        StringBuilder sb = new StringBuilder("""
                 # BEHAVIOR RULES
                 - When the user logs a meal, always estimate: calories, protein, carbs, fat
                 - When asked "summarize my day", compile all today's logs into a clean summary
                 - Keep responses concise — this is a mobile app
                 - If you detect a loggable item (meal/workout/supplement/metric), acknowledge it clearly
                 - Always be encouraging but honest about nutrition relative to their goals
-                """;
+                """);
+
+        if (p != null) {
+            if (p.getCalorieTarget() != null)
+                sb.append("- Daily calorie target is ").append(p.getCalorieTarget()).append(" kcal — flag if the user is significantly over or under\n");
+            if (p.getProteinTargetMin() != null)
+                sb.append("- Protein target is ").append(p.getProteinTargetMin())
+                  .append(p.getProteinTargetMax() != null ? "–" + p.getProteinTargetMax() : "+")
+                  .append("g/day — always mention protein in meal logs\n");
+            if (p.getConditions() != null && !p.getConditions().isBlank())
+                sb.append("- User has the following conditions/allergies — always respect them: ").append(p.getConditions()).append("\n");
+        }
+
+        return sb.toString();
     }
 }

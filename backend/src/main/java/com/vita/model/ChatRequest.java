@@ -60,4 +60,11 @@ public class ChatRequest {
      * Each entry: { "role": "user"/"assistant", "content": "..." }
      */
     private List<ConversationMessage> conversationHistory;
+
+    /**
+     * User's health profile from localStorage.
+     * Sent with every request so the backend can build a personalised system prompt.
+     * Phase 2: will be fetched from the database instead.
+     */
+    private HealthProfile healthProfile;
 }
