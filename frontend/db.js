@@ -25,11 +25,17 @@ const db = {
   getProfile() {
     const raw = localStorage.getItem('vita_profile');
     return raw ? JSON.parse(raw) : {
-      // Default profile — user can update via settings
-      name: 'User',
-      proteinGoalMin: null,
-      proteinGoalMax: null,
-      notes: ''
+      name: '',
+      age: null,
+      sex: '',
+      height: '',
+      weightLbs: null,
+      goalWeightLbs: null,
+      healthGoals: '',
+      conditions: '',
+      calorieTarget: null,
+      proteinTargetMin: null,
+      proteinTargetMax: null
     };
   },
 

@@ -46,7 +46,8 @@ const api = {
       message,
       photoBase64: photoB64,
       photoMediaType: mediaType,
-      conversationHistory
+      conversationHistory,
+      healthProfile: db.getProfile()
     };
 
     const response = await fetch(`${BACKEND_URL}/api/v1/chat`, {

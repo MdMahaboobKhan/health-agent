@@ -46,6 +46,96 @@
       <div id="photoPreview" class="photo-preview hidden"></div>
     </footer>
 
+  <!-- SETTINGS PANEL OVERLAY -->
+  <div id="settingsOverlay" class="settings-overlay hidden"></div>
+
+  <!-- SETTINGS PANEL -->
+  <aside id="settingsPanel" class="settings-panel hidden">
+    <div class="settings-header">
+      <span class="settings-title">Health Profile</span>
+      <button class="icon-btn" id="closeSettingsBtn">✕</button>
+    </div>
+
+    <div class="settings-body">
+
+      <div class="settings-section">
+        <div class="settings-section-label">About You</div>
+        <div class="field-row two-col">
+          <div class="field-group">
+            <label for="s-name">Name</label>
+            <input type="text" id="s-name" placeholder="Your name" />
+          </div>
+          <div class="field-group">
+            <label for="s-age">Age</label>
+            <input type="number" id="s-age" placeholder="e.g. 28" min="1" max="120" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="s-sex">Sex</label>
+          <select id="s-sex">
+            <option value="">Prefer not to say</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-label">Body Metrics</div>
+        <div class="field-row two-col">
+          <div class="field-group">
+            <label for="s-height">Height</label>
+            <input type="text" id="s-height" placeholder='e.g. 5&apos;10" or 178cm' />
+          </div>
+          <div class="field-group">
+            <label for="s-weight">Weight (lbs)</label>
+            <input type="number" id="s-weight" placeholder="e.g. 175" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="s-goal-weight">Goal Weight (lbs) <span class="optional">optional</span></label>
+          <input type="number" id="s-goal-weight" placeholder="e.g. 160" />
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-label">Goals &amp; Health</div>
+        <div class="field-group">
+          <label for="s-goals">Health Goals</label>
+          <textarea id="s-goals" rows="2" placeholder="e.g. lose body fat, build muscle, improve energy"></textarea>
+        </div>
+        <div class="field-group">
+          <label for="s-conditions">Conditions &amp; Allergies <span class="optional">optional</span></label>
+          <textarea id="s-conditions" rows="2" placeholder="e.g. lactose intolerant, high LDL, avoid gluten"></textarea>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-label">Daily Targets</div>
+        <div class="field-group">
+          <label for="s-calories">Calorie Target</label>
+          <input type="number" id="s-calories" placeholder="e.g. 2200" />
+        </div>
+        <div class="field-row two-col">
+          <div class="field-group">
+            <label for="s-protein-min">Protein Min (g)</label>
+            <input type="number" id="s-protein-min" placeholder="e.g. 130" />
+          </div>
+          <div class="field-group">
+            <label for="s-protein-max">Protein Max (g)</label>
+            <input type="number" id="s-protein-max" placeholder="e.g. 150" />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="settings-footer">
+      <button id="saveSettingsBtn" class="save-btn">Save Profile</button>
+    </div>
+  </aside>
+
   </div>
 
   <!--

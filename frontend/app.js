@@ -21,12 +21,17 @@ let isLoading         = false;
 
 // ── DOM REFERENCES ────────────────────────────────────────────────────────────
 
-const messagesEl    = document.getElementById('messages');
-const messageInput  = document.getElementById('messageInput');
-const sendBtn       = document.getElementById('sendBtn');
-const photoBtn      = document.getElementById('photoBtn');
-const photoInput    = document.getElementById('photoInput');
-const photoPreview  = document.getElementById('photoPreview');
+const messagesEl      = document.getElementById('messages');
+const messageInput    = document.getElementById('messageInput');
+const sendBtn         = document.getElementById('sendBtn');
+const photoBtn        = document.getElementById('photoBtn');
+const photoInput      = document.getElementById('photoInput');
+const photoPreview    = document.getElementById('photoPreview');
+const profileBtn      = document.getElementById('profileBtn');
+const settingsPanel   = document.getElementById('settingsPanel');
+const settingsOverlay = document.getElementById('settingsOverlay');
+const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+const saveSettingsBtn  = document.getElementById('saveSettingsBtn');
 
 // ── INIT ──────────────────────────────────────────────────────────────────────
 
@@ -259,6 +264,59 @@ messageInput.addEventListener('keydown', (e) => {
 });
 
 sendBtn.addEventListener('click', sendMessage);
+
+// ── SETTINGS PANEL ────────────────────────────────────────────────────────────
+
+function openSettings() {
+  const profile = db.getProfile();
+  document.getElementById('s-name').value         = profile.name || '';
+  document.getElementById('s-age').value          = profile.age || '';
+  document.getElementById('s-sex').value          = profile.sex || '';
+  document.getElementById('s-height').value       = profile.height || '';
+  document.getElementById('s-weight').value       = profile.weightLbs || '';
+  document.getElementById('s-goal-weight').value  = profile.goalWeightLbs || '';
+  document.getElementById('s-goals').value        = profile.healthGoals || '';
+  document.getElementById('s-conditions').value   = profile.conditions || '';
+  document.getElementById('s-calories').value     = profile.calorieTarget || '';
+  document.getElementById('s-protein-min').value  = profile.proteinTargetMin || '';
+  document.getElementById('s-protein-max').value  = profile.proteinTargetMax || '';
+
+  settingsPanel.classList.remove('hidden');
+  settingsOverlay.classList.remove('hidden');
+  requestAnimationFrame(() => settingsPanel.classList.add('open'));
+}
+
+function closeSettings() {
+  settingsPanel.classList.remove('open');
+  settingsOverlay.classList.add('hidden');
+  setTimeout(() => settingsPanel.classList.add('hidden'), 280);
+}
+
+function saveSettings() {
+  const profile = {
+    name:             document.getElementById('s-name').value.trim(),
+    age:              parseInt(document.getElementById('s-age').value) || null,
+    sex:              document.getElementById('s-sex').value,
+    height:           document.getElementById('s-height').value.trim(),
+    weightLbs:        parseFloat(document.getElementById('s-weight').value) || null,
+    goalWeightLbs:    parseFloat(document.getElementById('s-goal-weight').value) || null,
+    healthGoals:      document.getElementById('s-goals').value.trim(),
+    conditions:       document.getElementById('s-conditions').value.trim(),
+    calorieTarget:    parseInt(document.getElementById('s-calories').value) || null,
+    proteinTargetMin: parseInt(document.getElementById('s-protein-min').value) || null,
+    proteinTargetMax: parseInt(document.getElementById('s-protein-max').value) || null
+  };
+
+  db.saveProfile(profile);
+  closeSettings();
+
+  addMessageToUI('assistant', `✓ Profile saved${profile.name ? ` for ${profile.name}` : ''}. I'll factor in your health goals and targets from now on.`, false);
+}
+
+profileBtn.addEventListener('click', openSettings);
+closeSettingsBtn.addEventListener('click', closeSettings);
+settingsOverlay.addEventListener('click', closeSettings);
+saveSettingsBtn.addEventListener('click', saveSettings);
 
 // ── START ─────────────────────────────────────────────────────────────────────
 
