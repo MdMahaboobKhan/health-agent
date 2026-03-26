@@ -2,7 +2,7 @@ package com.vita.controller;
 
 import com.vita.model.ChatRequest;
 import com.vita.model.ChatResponse;
-import com.vita.service.ClaudeService;
+import com.vita.service.LlmService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
@@ -23,8 +23,8 @@ import org.springframework.web.bind.annotation.*;
  *   (vs @Autowired on the field directly).
  *
  *   Without Lombok it would look like:
- *     public ChatController(ClaudeService claudeService) {
- *         this.claudeService = claudeService;
+ *     public ChatController(LlmService llmService) {
+ *         this.llmService = llmService;
  *     }
  */
 @Slf4j
@@ -34,7 +34,7 @@ import org.springframework.web.bind.annotation.*;
 public class ChatController {
 
     // final + @RequiredArgsConstructor = Spring injects this automatically
-    private final ClaudeService claudeService;
+    private final LlmService llmService;
 
     /**
      * POST /api/v1/chat
@@ -53,7 +53,7 @@ public class ChatController {
 
         // TODO (Phase 2): validate request, check rate limits
 
-        ChatResponse response = claudeService.chat(request);
+        ChatResponse response = llmService.chat(request);
         return ResponseEntity.ok(response);
     }
 }

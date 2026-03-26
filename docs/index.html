@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>VITA — Health Agent</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">VITA <span>health agent</span></div>
+      <button class="icon-btn" id="profileBtn" title="Profile">⚙</button>
+    </header>
+
+    <!-- QUICK LOG BUTTONS -->
+    <nav class="quick-log">
+      <button class="quick-btn meal"       data-type="meal">🍽️ Meal</button>
+      <button class="quick-btn workout"    data-type="workout">💪 Workout</button>
+      <button class="quick-btn health"     data-type="health">🩺 Health</button>
+      <button class="quick-btn supplement" data-type="supplement">💊 Supplement</button>
+      <button class="quick-btn summary"    data-type="summary">📋 My Day</button>
+    </nav>
+
+    <!-- MESSAGES -->
+    <main class="messages" id="messages">
+      <!-- Chat messages injected here by app.js -->
+    </main>
+
+    <!-- INPUT AREA -->
+    <footer class="input-area">
+      <div class="input-row">
+        <button class="icon-btn" id="photoBtn" title="Attach photo">📷</button>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" hidden />
+        <textarea
+          id="messageInput"
+          placeholder="Log a meal, ask a question..."
+          rows="1"
+        ></textarea>
+        <button class="icon-btn send-btn" id="sendBtn">➤</button>
+      </div>
+      <div id="photoPreview" class="photo-preview hidden"></div>
+    </footer>
+
+  </div>
+
+  <!--
+    Script load order matters:
+    1. db.js    — storage layer (no dependencies)
+    2. api.js   — calls backend (no dependencies)
+    3. app.js   — UI logic (depends on db.js and api.js)
+  -->
+  <script src="db.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>

@@ -7,7 +7,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.vita.model.ChatRequest;
 import com.vita.model.ChatResponse;
 import com.vita.model.ConversationMessage;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -17,24 +16,18 @@ import org.springframework.web.client.RestTemplate;
 import java.util.List;
 
 /**
- * ClaudeService — all communication with the Anthropic Claude API
+ * ClaudeService — Anthropic Claude implementation of LlmService.
  *
- * This service is the ONLY place in the codebase that knows about Claude.
- * If we ever switch AI providers, we change only this file.
- * This is the Single Responsibility Principle in practice.
+ * Only responsible for:
+ *   - Building the Claude-specific JSON request body
+ *   - Calling the Anthropic API
+ *   - Parsing the Claude-specific response format
  *
- * @Service — marks this as a Spring-managed service bean.
- * Spring creates one instance and injects it wherever needed.
- *
- * @Value — injects values from application.properties:
- *   @Value("${anthropic.api.key}") reads the property "anthropic.api.key"
- *   which itself reads from the ANTHROPIC_API_KEY environment variable
- *   (set in your .env file, loaded by spring-dotenv)
+ * System prompt building and error handling live in LlmService (the base class).
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
-public class ClaudeService {
+public class ClaudeService extends LlmService {
 
     @Value("${anthropic.api.key}")
     private String apiKey;
@@ -45,55 +38,18 @@ public class ClaudeService {
     @Value("${anthropic.max.tokens}")
     private int maxTokens;
 
-    private final ContextService contextService;
-    private final ObjectMapper objectMapper;  // Spring Boot auto-configures Jackson's ObjectMapper
+    private final ObjectMapper objectMapper;
 
     private static final String CLAUDE_API_URL = "https://api.anthropic.com/v1/messages";
     private static final String ANTHROPIC_VERSION = "2023-06-01";
 
-    /**
-     * Main chat method — builds context, calls Claude, returns response
-     *
-     * RestTemplate is Spring's HTTP client for making API calls.
-     * We create it inline here for simplicity.
-     * In production you'd configure it as a @Bean with timeouts etc.
-     */
-    public ChatResponse chat(ChatRequest request) {
-        try {
-            String systemPrompt = contextService.buildSystemPrompt();
-            String requestBody  = buildRequestBody(systemPrompt, request);
-
-            log.debug("Calling Claude API, model: {}", model);
-
-            RestTemplate restTemplate = new RestTemplate();
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            headers.set("x-api-key", apiKey);
-            headers.set("anthropic-version", ANTHROPIC_VERSION);
-
-            HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
-
-            ResponseEntity<String> response = restTemplate.exchange(
-                    CLAUDE_API_URL,
-                    HttpMethod.POST,
-                    entity,
-                    String.class
-            );
-
-            return parseResponse(response.getBody());
-
-        } catch (Exception e) {
-            log.error("Claude API call failed: {}", e.getMessage());
-            return ChatResponse.builder()
-                    .reply("Sorry, I'm having trouble connecting right now. Please try again.")
-                    .tokensUsed(0)
-                    .build();
-        }
+    public ClaudeService(ContextService contextService, ObjectMapper objectMapper) {
+        super(contextService);
+        this.objectMapper = objectMapper;
     }
 
     /**
-     * Builds the JSON request body for the Claude API.
+     * Calls the Anthropic Claude API and returns a ChatResponse.
      *
      * Claude API expects:
      * {
@@ -113,6 +69,25 @@ public class ClaudeService {
      *     { "type": "text", "text": "what did I eat?" }
      * ]}
      */
+    @Override
+    protected ChatResponse callApi(String systemPrompt, ChatRequest request) throws Exception {
+        String requestBody = buildRequestBody(systemPrompt, request);
+
+        log.debug("Calling Claude API, model: {}", model);
+
+        RestTemplate restTemplate = new RestTemplate();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.set("x-api-key", apiKey);
+        headers.set("anthropic-version", ANTHROPIC_VERSION);
+
+        HttpEntity<String> entity = new HttpEntity<>(requestBody, headers);
+        ResponseEntity<String> response = restTemplate.exchange(
+                CLAUDE_API_URL, HttpMethod.POST, entity, String.class);
+
+        return parseResponse(response.getBody());
+    }
+
     private String buildRequestBody(String systemPrompt, ChatRequest request) throws Exception {
         ObjectNode body = objectMapper.createObjectNode();
         body.put("model", model);
@@ -121,7 +96,6 @@ public class ClaudeService {
 
         ArrayNode messages = objectMapper.createArrayNode();
 
-        // Add conversation history (last N messages for context)
         List<ConversationMessage> history = request.getConversationHistory();
         if (history != null && !history.isEmpty()) {
             for (ConversationMessage msg : history) {
@@ -132,12 +106,10 @@ public class ClaudeService {
             }
         }
 
-        // Add current message (with optional photo)
         ObjectNode currentMessage = objectMapper.createObjectNode();
         currentMessage.put("role", "user");
 
         if (request.getPhotoBase64() != null && !request.getPhotoBase64().isEmpty()) {
-            // Vision message — content is an array of image + text
             ArrayNode contentArray = objectMapper.createArrayNode();
 
             ObjectNode imageBlock = objectMapper.createObjectNode();
@@ -158,7 +130,6 @@ public class ClaudeService {
 
             currentMessage.set("content", contentArray);
         } else {
-            // Text-only message
             currentMessage.put("content", request.getMessage());
         }
 
@@ -169,18 +140,16 @@ public class ClaudeService {
     }
 
     /**
-     * Parses Claude's API response into our ChatResponse model.
-     *
-     * Claude API returns:
+     * Parses Claude's API response format:
      * {
      *   "content": [{ "type": "text", "text": "Claude's reply..." }],
      *   "usage": { "input_tokens": 450, "output_tokens": 120 }
      * }
      */
     private ChatResponse parseResponse(String responseBody) throws Exception {
-        JsonNode root        = objectMapper.readTree(responseBody);
-        JsonNode contentArr  = root.path("content");
-        JsonNode usage       = root.path("usage");
+        JsonNode root       = objectMapper.readTree(responseBody);
+        JsonNode contentArr = root.path("content");
+        JsonNode usage      = root.path("usage");
 
         String replyText = "";
         if (contentArr.isArray() && contentArr.size() > 0) {
@@ -190,8 +159,7 @@ public class ClaudeService {
         int inputTokens  = usage.path("input_tokens").asInt(0);
         int outputTokens = usage.path("output_tokens").asInt(0);
 
-        log.debug("Claude response: {} input tokens, {} output tokens",
-                inputTokens, outputTokens);
+        log.debug("Claude response: {} input tokens, {} output tokens", inputTokens, outputTokens);
 
         return ChatResponse.builder()
                 .reply(replyText)
